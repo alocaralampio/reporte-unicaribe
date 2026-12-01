@@ -660,4 +660,557 @@
     }
 
     .status-action {
-      margin-top:
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--borde);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--texto-suave);
+    }
+
+    .status-action select {
+      width: auto;
+      padding: 5px 8px;
+      font-size: 0.8rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 18px 16px;
+      font-size: 0.8rem;
+      color: var(--texto-suave);
+      border-top: 1px solid var(--borde);
+      background: var(--blanco);
+    }
+
+    .error-msg {
+      color: var(--rojo);
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Franja superior con logo oficial -->
+  <div class="top-brand">
+    <img
+      src="logo-unicaribe.png"
+      alt="Universidad del Caribe"
+      onerror="this.style.display='none'; document.getElementById('brandFallback').style.display='block';"
+    />
+    <div id="brandFallback" class="brand-fallback">UNIVERSIDAD DEL CARIBE</div>
+  </div>
+
+  <!-- Encabezado principal -->
+  <header class="hero">
+    <h1>Reporte Ágil de Incidencias</h1>
+    <p>Reporta fallas en salones, laboratorios o áreas del campus en menos de 30 segundos sin interrumpir tu clase.</p>
+  </header>
+
+  <!-- Pestañas -->
+  <div class="tabs-wrapper">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="view-form">Nuevo Reporte</button>
+      <button class="tab-btn" data-tab="view-board">Tablero (<span id="countBadge">0</span>)</button>
+    </div>
+  </div>
+
+  <main>
+    <!-- VISTA 1: FORMULARIO -->
+    <section id="view-form" class="view active">
+      <div id="qrBanner" class="qr-banner">
+        <div>
+          <strong>Ubicación detectada por QR:</strong><br />
+          <span id="qrLocationText"></span>
+        </div>
+        <button type="button" id="editQrBtn">Cambiar</button>
+      </div>
+
+      <form id="reportForm">
+        <!-- Paso 1: Quién reporta -->
+        <div class="card">
+          <div class="section-title">
+            <span class="step-badge">1</span> ¿Quién realiza el reporte?
+          </div>
+
+          <div class="pill-group" id="roleGroup">
+            <button type="button" class="option-btn selected" data-value="Estudiante">Estudiante</button>
+            <button type="button" class="option-btn" data-value="Docente">Docente</button>
+            <button type="button" class="option-btn" data-value="Personal">Personal</button>
+          </div>
+
+          <label class="field-label" for="fullName">Nombre completo *</label>
+          <input type="text" id="fullName" placeholder="Ej. Luis Pérez López" required />
+        </div>
+
+        <!-- Paso 2: Ubicación -->
+        <div class="card" id="locationCard">
+          <div class="section-title">
+            <span class="step-badge">2</span> ¿Dónde ocurre la falla?
+          </div>
+
+          <div class="pill-group cols-2" id="areaTypeGroup">
+            <button type="button" class="option-btn selected" data-value="Salón">Salón de clases</button>
+            <button type="button" class="option-btn" data-value="Laboratorio">Laboratorio</button>
+            <button type="button" class="option-btn" data-value="Baños / Pasillos">Baños / Pasillos</button>
+            <button type="button" class="option-btn" data-value="Área común">Área común / Exterior</button>
+          </div>
+
+          <div class="row-2">
+            <div>
+              <label class="field-label" for="building">Edificio / Zona *</label>
+              <select id="building" required>
+                <option value="">Selecciona edificio...</option>
+                <option value="Edificio A">Edificio A</option>
+                <option value="Edificio B">Edificio B</option>
+                <option value="Edificio C">Edificio C</option>
+                <option value="Edificio D">Edificio D</option>
+                <option value="Edificio E">Edificio E</option>
+                <option value="Edificio F">Edificio F</option>
+                <option value="Edificio G">Edificio G</option>
+                <option value="Biblioteca">Biblioteca</option>
+                <option value="SAC">SAC</option>
+                <option value="Auditorio">Auditorio</option>
+                <option value="Cafetería">Cafetería</option>
+                <option value="Áreas exteriores">Áreas exteriores</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="room">Salón o referencia *</label>
+              <input type="text" id="room" placeholder="Ej. Salón G13 / Lab. Electrónica" required />
+            </div>
+          </div>
+        </div>
+
+        <!-- Paso 3: Tipo de falla -->
+        <div class="card">
+          <div class="section-title">
+            <span class="step-badge">3</span> ¿Qué falla detectaste? *
+          </div>
+
+          <div class="fault-grid" id="faultGroup">
+            <div class="fault-card" data-value="Proyector / Pantalla" data-area="Sistemas y TIC">
+              <div class="icon">📽️</div>
+              <span>Proyector</span>
+            </div>
+            <div class="fault-card" data-value="Aire acondicionado" data-area="Mantenimiento">
+              <div class="icon">❄️</div>
+              <span>Aire acond.</span>
+            </div>
+            <div class="fault-card" data-value="Computadora / Equipo" data-area="Sistemas y TIC">
+              <div class="icon">💻</div>
+              <span>Computadora</span>
+            </div>
+            <div class="fault-card" data-value="Luz / Corto circuito" data-area="Mantenimiento Eléctrico">
+              <div class="icon">💡</div>
+              <span>Luz / Corto</span>
+            </div>
+            <div class="fault-card" data-value="Filtración / Inundación" data-area="Infraestructura">
+              <div class="icon">💧</div>
+              <span>Filtración</span>
+            </div>
+            <div class="fault-card" data-value="Plafón roto / Moho" data-area="Infraestructura">
+              <div class="icon">🧱</div>
+              <span>Plafón / Moho</span>
+            </div>
+            <div class="fault-card" data-value="Banca / Mobiliario roto" data-area="Mantenimiento">
+              <div class="icon">🪑</div>
+              <span>Mobiliario</span>
+            </div>
+            <div class="fault-card" data-value="Otra falla" data-area="Servicios Generales">
+              <div class="icon">🛠️</div>
+              <span>Otro</span>
+            </div>
+          </div>
+
+          <label class="field-label">Nivel de urgencia</label>
+          <div class="pill-group" id="urgencyGroup">
+            <button type="button" class="option-btn urgency-btn" data-value="Baja">Puede esperar</button>
+            <button type="button" class="option-btn urgency-btn selected" data-value="Media">Afecta clase</button>
+            <button type="button" class="option-btn urgency-btn" data-value="Alta">Urgente / Riesgo</button>
+          </div>
+        </div>
+
+        <!-- Paso 4: Evidencia y notas -->
+        <div class="card">
+          <div class="section-title">
+            <span class="step-badge">4</span> Evidencia fotográfica y detalles
+          </div>
+
+          <label class="photo-box" for="photoInput">
+            <div style="font-size: 1.5rem; margin-bottom: 4px;">📷</div>
+            <div style="font-weight: 600; color: var(--azul-unicaribe); font-size: 0.9rem;">
+              Tocar para tomar foto o subir imagen
+            </div>
+            <div style="font-size: 0.78rem; color: var(--texto-suave); margin-top: 2px;">
+              Opcional · Ayuda a mantenimiento a ubicar la falla más rápido
+            </div>
+            <input type="file" id="photoInput" accept="image/*" capture="environment" />
+          </label>
+
+          <div class="photo-preview" id="photoPreview">
+            <img id="previewImg" src="" alt="Vista previa de evidencia" />
+            <button type="button" class="remove-photo" id="removePhotoBtn">Quitar fotografía</button>
+          </div>
+
+          <label class="field-label" for="notes">Comentario adicional (opcional)</label>
+          <textarea id="notes" rows="2" placeholder="Ej. La lámpara del fondo parpadea y huele a quemado..."></textarea>
+        </div>
+
+        <div id="formError" class="error-msg">Por favor selecciona un tipo de falla antes de enviar.</div>
+        <button type="submit" class="submit-btn">Enviar reporte ahora</button>
+      </form>
+
+      <!-- Pantalla de éxito -->
+      <div id="successBox" class="card success-box">
+        <div class="check-circle">✓</div>
+        <h2 style="color: var(--azul-unicaribe); font-size: 1.25rem;">¡Reporte enviado con éxito!</h2>
+        <p style="font-size: 0.9rem; color: var(--texto-suave); margin-top: 4px;">
+          Tu incidencia ha sido registrada y canalizada automáticamente.
+        </p>
+        <div class="folio-chip" id="successFolio">#UC-0000</div>
+        <div class="summary-list" id="successSummary"></div>
+        <button type="button" class="submit-btn" id="goToBoardBtn">Ver reporte en el tablero</button>
+        <button type="button" class="btn-secondary" id="newReportBtn">Levantar otro reporte</button>
+      </div>
+    </section>
+
+    <!-- VISTA 2: TABLERO DEMO -->
+    <section id="view-board" class="view">
+      <div class="stats-bar">
+        <div class="stat-card stat-total">
+          <strong id="statTotal">0</strong>
+          <span>Total</span>
+        </div>
+        <div class="stat-card stat-pending">
+          <strong id="statPending">0</strong>
+          <span>Pendientes</span>
+        </div>
+        <div class="stat-card stat-progress">
+          <strong id="statProgress">0</strong>
+          <span>En atención</span>
+        </div>
+        <div class="stat-card stat-solved">
+          <strong id="statSolved">0</strong>
+          <span>Resueltos</span>
+        </div>
+      </div>
+
+      <!-- Barra de progreso -->
+      <div class="progress-card">
+        <div class="progress-header">
+          <span>Avance de resolución de incidencias</span>
+          <span id="progressPercent">0% resuelto</span>
+        </div>
+        <div class="progress-track">
+          <div id="barSolved" class="progress-seg seg-solved" style="width: 0%"></div>
+          <div id="barProgress" class="progress-seg seg-progress" style="width: 0%"></div>
+          <div id="barPending" class="progress-seg seg-pending" style="width: 0%"></div>
+        </div>
+        <div class="progress-legend">
+          <span><i class="legend-dot" style="background: var(--verde);"></i>Resuelto</span>
+          <span><i class="legend-dot" style="background: var(--turquesa-caribe);"></i>En atención</span>
+          <span><i class="legend-dot" style="background: var(--ambar);"></i>Pendiente</span>
+        </div>
+      </div>
+
+      <div id="reportsList"></div>
+    </section>
+  </main>
+
+  <footer>
+    Prototipo académico de Design Thinking · Universidad del Caribe · Cancún, Q. Roo<br />
+    <span style="font-size: 0.75rem;">Demostración funcional sin integración a sistemas internos de mantenimiento.</span>
+  </footer>
+
+  <script>
+    const STORAGE_KEY = "unicaribe_reportes_v2";
+
+    // Ejemplos iniciales con nomenclatura real de la Universidad del Caribe
+    const defaultReports = [
+      {
+        id: "UC-2026-104",
+        role: "Estudiante",
+        name: "Ashley De la Cruz",
+        areaType: "Salón",
+        building: "Edificio G",
+        room: "Salón G13",
+        fault: "Plafón roto / Moho",
+        department: "Infraestructura",
+        urgency: "Alta",
+        notes: "Manchas de humedad y moho cerca de la salida del aire acondicionado.",
+        status: "En atención",
+        date: "Hoy, 09:15",
+        photo: ""
+      },
+      {
+        id: "UC-2026-103",
+        role: "Docente",
+        name: "Mtro. Carlos Méndez",
+        areaType: "Salón",
+        building: "Edificio C",
+        room: "Salón C5",
+        fault: "Filtración / Inundación",
+        department: "Infraestructura",
+        urgency: "Alta",
+        notes: "Agua filtrándose en el piso junto a las bancas tras la lluvia.",
+        status: "Pendiente",
+        date: "Hoy, 08:40",
+        photo: ""
+      },
+      {
+        id: "UC-2026-102",
+        role: "Estudiante",
+        name: "Lisandro Teh",
+        areaType: "Laboratorio",
+        building: "Edificio F",
+        room: "Lab. de Electrónica",
+        fault: "Luz / Corto circuito",
+        department: "Mantenimiento Eléctrico",
+        urgency: "Media",
+        notes: "Lámpara LED del techo parpadea de forma constante.",
+        status: "Resuelto",
+        date: "Ayer, 16:20",
+        photo: ""
+      }
+    ];
+
+    let reports = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultReports;
+    let selectedRole = "Estudiante";
+    let selectedAreaType = "Salón";
+    let selectedFault = "";
+    let selectedDepartment = "Mantenimiento";
+    let selectedUrgency = "Media";
+    let photoDataUrl = "";
+
+    // Navegación entre pestañas
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+        if (btn.dataset.tab === "view-board") renderBoard();
+      });
+    });
+
+    // Selección de botones simples
+    function setupGroup(containerId, callback) {
+      const container = document.getElementById(containerId);
+      container.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          container.querySelectorAll("button").forEach(b => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          callback(btn.dataset.value);
+        });
+      });
+    }
+
+    setupGroup("roleGroup", val => selectedRole = val);
+    setupGroup("areaTypeGroup", val => selectedAreaType = val);
+    setupGroup("urgencyGroup", val => selectedUrgency = val);
+
+    // Selección de tipo de falla
+    document.querySelectorAll(".fault-card").forEach(card => {
+      card.addEventListener("click", () => {
+        document.querySelectorAll(".fault-card").forEach(c => c.classList.remove("selected"));
+        card.classList.add("selected");
+        selectedFault = card.dataset.value;
+        selectedDepartment = card.dataset.area;
+        document.getElementById("formError").style.display = "none";
+      });
+    });
+
+    // Lectura de parámetros QR en la URL (ej. ?edificio=Edificio%20G&salon=Sal%C3%B3n%20G13)
+    const params = new URLSearchParams(window.location.search);
+    const qrBuilding = params.get("edificio");
+    const qrRoom = params.get("salon");
+
+    if (qrBuilding || qrRoom) {
+      const bSelect = document.getElementById("building");
+      if (qrBuilding) {
+        const optionExists = Array.from(bSelect.options).some(opt => opt.value === qrBuilding);
+        if (!optionExists) {
+          const newOpt = new Option(qrBuilding, qrBuilding);
+          bSelect.add(newOpt);
+        }
+        bSelect.value = qrBuilding;
+      }
+      if (qrRoom) document.getElementById("room").value = qrRoom;
+
+      document.getElementById("qrLocationText").textContent =
+        `${qrBuilding || "Campus"} · ${qrRoom || "Área detectada"}`;
+      document.getElementById("qrBanner").classList.add("visible");
+      document.getElementById("locationCard").style.display = "none";
+    }
+
+    document.getElementById("editQrBtn").addEventListener("click", () => {
+      document.getElementById("locationCard").style.display = "block";
+      document.getElementById("qrBanner").classList.remove("visible");
+    });
+
+    // Carga y vista previa de foto
+    const photoInput = document.getElementById("photoInput");
+    const photoPreview = document.getElementById("photoPreview");
+    const previewImg = document.getElementById("previewImg");
+
+    photoInput.addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        photoDataUrl = ev.target.result;
+        previewImg.src = photoDataUrl;
+        photoPreview.style.display = "block";
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("removePhotoBtn").addEventListener("click", () => {
+      photoDataUrl = "";
+      photoInput.value = "";
+      photoPreview.style.display = "none";
+    });
+
+    // Envío del formulario
+    document.getElementById("reportForm").addEventListener("submit", e => {
+      e.preventDefault();
+      if (!selectedFault) {
+        document.getElementById("formError").style.display = "block";
+        return;
+      }
+
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
+      const folio = `UC-2026-${Math.floor(105 + Math.random() * 890)}`;
+
+      const newReport = {
+        id: folio,
+        role: selectedRole,
+        name: document.getElementById("fullName").value.trim(),
+        areaType: selectedAreaType,
+        building: document.getElementById("building").value,
+        room: document.getElementById("room").value.trim(),
+        fault: selectedFault,
+        department: selectedDepartment,
+        urgency: selectedUrgency,
+        notes: document.getElementById("notes").value.trim(),
+        status: "Pendiente",
+        date: `Hoy, ${timeStr}`,
+        photo: photoDataUrl
+      };
+
+      reports.unshift(newReport);
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
+      } catch (err) {
+        newReport.photo = "";
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
+      }
+
+      document.getElementById("successFolio").textContent = `#${folio}`;
+      document.getElementById("successSummary").innerHTML = `
+        <p><strong>Ubicación:</strong> ${newReport.building} · ${newReport.room} (${newReport.areaType})</p>
+        <p><strong>Falla:</strong> ${newReport.fault} (Urgencia: ${newReport.urgency})</p>
+        <p><strong>Área asignada:</strong> ${newReport.department}</p>
+        <p><strong>Reportó:</strong> ${newReport.name} (${newReport.role})</p>
+      `;
+
+      document.getElementById("reportForm").style.display = "none";
+      document.getElementById("qrBanner").classList.remove("visible");
+      document.getElementById("successBox").classList.add("visible");
+      updateCounter();
+    });
+
+    document.getElementById("newReportBtn").addEventListener("click", () => {
+      document.getElementById("reportForm").reset();
+      photoDataUrl = "";
+      photoPreview.style.display = "none";
+      selectedFault = "";
+      document.querySelectorAll(".fault-card").forEach(c => c.classList.remove("selected"));
+      document.getElementById("successBox").classList.remove("visible");
+      document.getElementById("reportForm").style.display = "block";
+    });
+
+    document.getElementById("goToBoardBtn").addEventListener("click", () => {
+      document.querySelector('[data-tab="view-board"]').click();
+    });
+
+    function updateCounter() {
+      document.getElementById("countBadge").textContent = reports.length;
+    }
+
+    function getBadgeClass(status) {
+      if (status === "Resuelto") return "badge-resuelto";
+      if (status === "En atención") return "badge-atencion";
+      return "badge-pendiente";
+    }
+
+    function renderBoard() {
+      const list = document.getElementById("reportsList");
+      list.innerHTML = "";
+
+      const total = reports.length;
+      const pending = reports.filter(r => r.status === "Pendiente").length;
+      const inProgress = reports.filter(r => r.status === "En atención").length;
+      const solved = reports.filter(r => r.status === "Resuelto").length;
+
+      document.getElementById("statTotal").textContent = total;
+      document.getElementById("statPending").textContent = pending;
+      document.getElementById("statProgress").textContent = inProgress;
+      document.getElementById("statSolved").textContent = solved;
+
+      // Actualizar barra de progreso
+      const pctSolved = total ? Math.round((solved / total) * 100) : 0;
+      const pctProgress = total ? Math.round((inProgress / total) * 100) : 0;
+      const pctPending = total ? 100 - pctSolved - pctProgress : 0;
+
+      document.getElementById("progressPercent").textContent = `${pctSolved}% resuelto`;
+      document.getElementById("barSolved").style.width = `${pctSolved}%`;
+      document.getElementById("barProgress").style.width = `${pctProgress}%`;
+      document.getElementById("barPending").style.width = `${pctPending}%`;
+
+      reports.forEach((rep, idx) => {
+        const div = document.createElement("div");
+        div.className = `report-item urg-${rep.urgency}`;
+        div.innerHTML = `
+          <div class="report-header">
+            <span class="folio-small">#${rep.id} · ${rep.fault}</span>
+            <span class="badge ${getBadgeClass(rep.status)}">${rep.status}</span>
+          </div>
+          <div style="font-size: 0.9rem; font-weight: 600;">
+            ${rep.building} · ${rep.room} <span style="font-weight: 400; color: var(--texto-suave);">(${rep.areaType})</span>
+          </div>
+          ${rep.notes ? `<p style="font-size: 0.86rem; margin-top: 6px;">"${rep.notes}"</p>` : ""}
+          ${rep.photo ? `<img class="report-thumb" src="${rep.photo}" alt="Evidencia" />` : ""}
+          <div class="report-meta">
+            Reportó: ${rep.name} (${rep.role}) · Área: ${rep.department} · ${rep.date}
+          </div>
+          <div class="status-action">
+            <span>Simular cambio de estatus:</span>
+            <select onchange="changeStatus(${idx}, this.value)">
+              <option value="Pendiente" ${rep.status === "Pendiente" ? "selected" : ""}>Pendiente</option>
+              <option value="En atención" ${rep.status === "En atención" ? "selected" : ""}>En atención</option>
+              <option value="Resuelto" ${rep.status === "Resuelto" ? "selected" : ""}>Resuelto</option>
+            </select>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    window.changeStatus = function(index, newStatus) {
+      reports[index].status = newStatus;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
+      renderBoard();
+    };
+
+    updateCounter();
+  </script>
+</body>
+</html>
