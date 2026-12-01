@@ -331,17 +331,20 @@
 
     /* Evidencia fotográfica */
     .photo-box {
+      display: block;
+      width: 100%;
       border: 2px dashed var(--borde);
       border-radius: 12px;
-      padding: 16px;
+      padding: 20px 16px;
       text-align: center;
       cursor: pointer;
       background: #FAFCFE;
-      transition: border-color 0.2s;
+      transition: border-color 0.2s, background 0.2s;
     }
 
     .photo-box:hover {
       border-color: var(--turquesa-caribe);
+      background: var(--turquesa-claro);
     }
 
     .photo-box input {
@@ -352,14 +355,17 @@
       margin-top: 12px;
       display: none;
       position: relative;
+      text-align: center;
     }
 
     .photo-preview img {
       width: 100%;
-      max-height: 220px;
-      object-fit: cover;
+      max-height: 240px;
+      object-fit: contain;
+      background: #F1F5F9;
       border-radius: 10px;
       border: 1px solid var(--borde);
+      display: block;
     }
 
     .remove-photo {
@@ -465,7 +471,7 @@
       margin-top: 8px;
     }
 
-    /* Tablero de reportes mejorado */
+    /* Tablero de reportes */
     .stats-bar {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -647,16 +653,27 @@
     .report-meta {
       font-size: 0.84rem;
       color: var(--texto-suave);
-      margin-top: 4px;
+      margin-top: 6px;
     }
 
     .report-thumb {
       margin-top: 10px;
       width: 100%;
-      max-height: 150px;
-      object-fit: cover;
+      max-height: 220px;
+      object-fit: contain;
+      background: #F1F5F9;
       border-radius: 8px;
       border: 1px solid var(--borde);
+      cursor: zoom-in;
+      display: block;
+    }
+
+    .thumb-hint {
+      font-size: 0.74rem;
+      color: var(--turquesa-caribe);
+      font-weight: 600;
+      margin-top: 4px;
+      text-align: right;
     }
 
     .status-action {
@@ -674,6 +691,43 @@
       width: auto;
       padding: 5px 8px;
       font-size: 0.8rem;
+    }
+
+    /* Visor de foto a pantalla completa */
+    .photo-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 20, 40, 0.88);
+      z-index: 1000;
+      padding: 20px;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .photo-modal.open {
+      display: flex;
+    }
+
+    .photo-modal img {
+      max-width: 100%;
+      max-height: 82vh;
+      border-radius: 10px;
+      object-fit: contain;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .modal-close {
+      background: var(--blanco);
+      color: var(--azul-unicaribe);
+      border: none;
+      padding: 9px 22px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
     }
 
     footer {
@@ -845,12 +899,12 @@
           <label class="photo-box" for="photoInput">
             <div style="font-size: 1.5rem; margin-bottom: 4px;">📷</div>
             <div style="font-weight: 600; color: var(--azul-unicaribe); font-size: 0.9rem;">
-              Tocar para tomar foto o subir imagen
+              Tocar para tomar foto o elegir de galería
             </div>
             <div style="font-size: 0.78rem; color: var(--texto-suave); margin-top: 2px;">
               Opcional · Ayuda a mantenimiento a ubicar la falla más rápido
             </div>
-            <input type="file" id="photoInput" accept="image/*" capture="environment" />
+            <input type="file" id="photoInput" accept="image/*" />
           </label>
 
           <div class="photo-preview" id="photoPreview">
@@ -922,6 +976,12 @@
       <div id="reportsList"></div>
     </section>
   </main>
+
+  <!-- Visor de evidencia a pantalla completa -->
+  <div id="photoModal" class="photo-modal" onclick="closePhotoModal()">
+    <img id="modalImg" src="" alt="Evidencia ampliada" onclick="event.stopPropagation()" />
+    <button type="button" class="modal-close" onclick="closePhotoModal()">Cerrar</button>
+  </div>
 
   <footer>
     Prototipo académico de Design Thinking · Universidad del Caribe · Cancún, Q. Roo<br />
@@ -1187,7 +1247,10 @@
             ${rep.building} · ${rep.room} <span style="font-weight: 400; color: var(--texto-suave);">(${rep.areaType})</span>
           </div>
           ${rep.notes ? `<p style="font-size: 0.86rem; margin-top: 6px;">"${rep.notes}"</p>` : ""}
-          ${rep.photo ? `<img class="report-thumb" src="${rep.photo}" alt="Evidencia" />` : ""}
+          ${rep.photo ? `
+            <img class="report-thumb" src="${rep.photo}" alt="Evidencia" onclick="openPhotoModal(${idx})" title="Tocar para ampliar" />
+            <div class="thumb-hint">🔍 Toca la imagen para verla completa</div>
+          ` : ""}
           <div class="report-meta">
             Reportó: ${rep.name} (${rep.role}) · Área: ${rep.department} · ${rep.date}
           </div>
@@ -1208,6 +1271,17 @@
       reports[index].status = newStatus;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
       renderBoard();
+    };
+
+    window.openPhotoModal = function(index) {
+      const modal = document.getElementById("photoModal");
+      const modalImg = document.getElementById("modalImg");
+      modalImg.src = reports[index].photo;
+      modal.classList.add("open");
+    };
+
+    window.closePhotoModal = function() {
+      document.getElementById("photoModal").classList.remove("open");
     };
 
     updateCounter();
